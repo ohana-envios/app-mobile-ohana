@@ -17,7 +17,7 @@ test('administrative creation sends only customer details', async () => {
   const calls = []; const signal = new AbortController().signal;
   const source = createRegistrationsSource(async (path, init) => { calls.push({ path, ...init }); return {}; });
   await source.registerByAdmin({ displayName: 'Nombre', type: 'COMPANY', phone: '', email: 'hi@example.invalid', enabled: false }, signal);
-  assert.equal(calls[0].path, '/api/customer-registrations/admin');
+  assert.equal(calls[0].path, '/api/customer-registrations/admin/invite');
   assert.deepEqual(JSON.parse(calls[0].body), { displayName: 'Nombre', type: 'COMPANY', phone: '', email: 'hi@example.invalid' });
   assert.equal(calls[0].signal, signal);
 });
