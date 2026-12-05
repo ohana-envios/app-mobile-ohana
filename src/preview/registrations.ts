@@ -13,7 +13,7 @@ export function createRegistrationsSource(request: Request) {
     claimInvitation: (code: string, signal: AbortSignal) => request<{ status: 'linked' }>('/api/user-invitations/claim/redeem', {
       method: 'POST', signal, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }),
     }),
-    registerByAdmin: (draft: AdminRegistrationDraft, signal: AbortSignal) => request<{ id: string }>('/api/customer-registrations/admin', {
+    registerByAdmin: (draft: AdminRegistrationDraft, signal: AbortSignal) => request<{ id: string; invitation: 'sent' }>('/api/customer-registrations/admin/invite', {
       method: 'POST', signal, headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ displayName: draft.displayName, type: draft.type, phone: draft.phone, email: draft.email }),
     }),
