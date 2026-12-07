@@ -1,7 +1,7 @@
 import { ProposalAlerts } from './preview/ProposalAlerts';
 import { PushSetup } from './preview/PushSetup';
 import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
-import { Pressable, SafeAreaView, ScrollView, Text, View } from 'react-native';
+import { Modal, Pressable, SafeAreaView, ScrollView, Text, View } from 'react-native';
 import * as AuthSession from 'expo-auth-session';
 import * as WebBrowser from 'expo-web-browser';
 import { SelfCustomerScreen } from './preview/SelfCustomerScreen';
@@ -172,14 +172,17 @@ function StaffShipments({ config, session, onExit }: { config: Config; session: 
 }
 
 const adminTabs = [
-  { key: 'customers', label: 'Clientes', icon: '◉' },
+  { key: 'summary', label: 'Resumen', icon: '◈' },
   { key: 'shipments', label: 'Envíos', icon: '▤' },
+  { key: 'customers', label: 'Clientes', icon: '◉' },
   { key: 'couriers', label: 'Repartidores', icon: '◎' },
+  { key: 'routes', label: 'Rutas', icon: '↗' },
   { key: 'users', label: 'Usuarios', icon: '☰' },
 ] as const;
 
 function AdminDirectory({ config, session, onExit }: { config: Config; session: AdminSession; onExit: () => void }) {
-  const [tab, setTab] = useState<'customers' | 'users' | 'couriers' | 'shipments'>('customers');
+  const [tab, setTab] = useState<'summary' | 'customers' | 'users' | 'couriers' | 'shipments' | 'routes'>('summary');
+  const [showRoutesModal, setShowRoutesModal] = useState(false);
   const [accessView, setAccessView] = useState<'directory' | 'pending' | 'email'>('directory');
   const [customersRevision, setCustomersRevision] = useState(0);
   const [shipmentsRevision, setShipmentsRevision] = useState(0); const [selectedShipmentId, setSelectedShipmentId] = useState<string | undefined>();
@@ -198,7 +201,7 @@ function AdminDirectory({ config, session, onExit }: { config: Config; session: 
     <ScrollView ref={contentScroll} key={tab} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <View style={styles.header}><Text style={styles.heading}>Ohana</Text><Text style={styles.muted}>{session.name}</Text></View>
       <ProposalAlerts request={sources.request} onOpen={openShipment} />
-      {tab === 'customers' ? <><Button title="Revisar solicitudes de clientes" onPress={() => { setAccessView('pending'); setTab('users'); }} /><AdminCustomerRegistration source={sources.registrations} onCreated={() => setCustomersRevision(value => value + 1)} /><CustomersScreen key={customersRevision} source={sources.customers} /></> : tab === 'couriers' ? <CouriersScreen request={sources.request} /> : tab === 'shipments' ? <><ShipmentList key={shipmentsRevision} request={sources.request} downloadReceipt={(id) => shareReceipt(config.api, session, id)} canChangeStatus initialShipmentId={selectedShipmentId} /><DayPlanning key={shipmentsRevision} request={sources.request} /><ShipmentScreen source={sources.customers} request={sources.request} registrations={sources.registrations} onCreated={() => setShipmentsRevision((v) => v + 1)} /></> : <>
+      {tab === 'summary' ? <View style={styles.card}><Text style={styles.eyebrow}>PANEL DE GESTIÓN</Text><Text style={styles.title}>Resumen</Text><Text style={styles.heading}>Operaciones</Text><View style={styles.row}><Button title="Ver envíos" onPress={() => setTab('shipments')} /><Button title="Revisar solicitudes de clientes" onPress={() => { setAccessView('pending'); setTab('users'); }} /><Button title="Administrar usuarios" onPress={() => { setAccessView('directory'); setTab('users'); }} /></View></View> : tab === 'customers' ? <><Button title="Revisar solicitudes de clientes" onPress={() => { setAccessView('pending'); setTab('users'); }} /><AdminCustomerRegistration source={sources.registrations} onCreated={() => setCustomersRevision(value => value + 1)} /><CustomersScreen key={customersRevision} source={sources.customers} /></> : tab === 'couriers' ? <CouriersScreen request={sources.request} /> : tab === 'shipments' ? <><ShipmentList key={shipmentsRevision} request={sources.request} downloadReceipt={(id) => shareReceipt(config.api, session, id)} canChangeStatus initialShipmentId={selectedShipmentId} /><DayPlanning key={shipmentsRevision} request={sources.request} /><ShipmentScreen source={sources.customers} request={sources.request} registrations={sources.registrations} onCreated={() => setShipmentsRevision((v) => v + 1)} /></> : <>
         <View style={styles.row}>
           <Button title="Usuarios y roles" selected={accessView === 'directory'} onPress={() => setAccessView('directory')} />
           <Button title="Clientes pendientes" selected={accessView === 'pending'} onPress={() => setAccessView('pending')} />
@@ -211,9 +214,10 @@ function AdminDirectory({ config, session, onExit }: { config: Config; session: 
     </ScrollView>
     <View accessibilityRole="tablist" style={styles.nav}>
       {adminTabs.map(item => <Pressable key={item.key} accessibilityRole="tab" accessibilityLabel={item.label} accessibilityState={{ selected: tab === item.key }}
-        onPress={() => setTab(item.key)} style={[styles.navTab, tab === item.key && { flexGrow: 2, backgroundColor: palette.card }]}>
+        onPress={() => { if (item.key === 'routes') setShowRoutesModal(true); else setTab(item.key); }} style={[styles.navTab, tab === item.key && { flexGrow: 2, backgroundColor: palette.card }]}>
         <Text style={[styles.navText, tab === item.key && { color: palette.brand }]}>{item.icon}{tab === item.key ? ' ' + item.label : ''}</Text>
       </Pressable>)}
     </View>
+    <Modal transparent visible={showRoutesModal} animationType="fade" onRequestClose={() => setShowRoutesModal(false)}><Pressable accessibilityRole="button" accessibilityLabel="Cerrar aviso" style={styles.modalBackdrop} onPress={() => setShowRoutesModal(false)}><Pressable style={styles.modalCard} onPress={(event) => event.stopPropagation()}><Text style={styles.modalIcon}>↗</Text><Text style={styles.heading}>Estamos trabajando en eso..</Text><Text style={styles.muted}>La planificación de rutas estará disponible próximamente.</Text><Button primary title="Entendido" onPress={() => setShowRoutesModal(false)} /></Pressable></Pressable></Modal>
   </SafeAreaView>;
 }

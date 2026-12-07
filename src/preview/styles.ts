@@ -3,12 +3,13 @@ import { colors, fonts } from '../theme';
 export const palette = { bg: colors.background, card: '#FFFFFF', ink: colors.text, muted: colors.muted, brand: colors.brand, line: colors.border, soft: colors.mint, danger: '#94332D' };
 export const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: palette.bg },
-  content: { padding: 20, gap: 16, paddingBottom: 32, width: '100%', maxWidth: 900, alignSelf: 'center' },
+  content: { padding: 20, gap: 16, paddingBottom: 120, width: '100%', maxWidth: 900, alignSelf: 'center' },
   header: { flexDirection: 'row', gap: 12, alignItems: 'center', flexWrap: 'wrap' },
   logo: { backgroundColor: palette.brand, color: 'white', width: 44, height: 44, textAlign: 'center', textAlignVertical: 'center', borderRadius: 14, fontSize: 24, fontFamily: fonts.heading, paddingTop: 6 },
   title: { color: palette.ink, fontSize: 27, fontFamily: fonts.heading },
   subtitle: { color: palette.muted, fontSize: 13 },
   heading: { color: palette.ink, fontSize: 21, fontFamily: fonts.bold },
+  eyebrow: { color: palette.muted, fontSize: 12, fontFamily: fonts.bold, letterSpacing: 0.4 },
   text: { fontFamily: fonts.regular, color: palette.ink, fontSize: 16, lineHeight: 24 },
   muted: { fontFamily: fonts.regular, color: palette.muted, fontSize: 14, lineHeight: 21 },
   card: { backgroundColor: palette.card, borderColor: palette.line, borderWidth: 1, borderRadius: 22, padding: 20, gap: 12 },
@@ -26,7 +27,10 @@ export const styles = StyleSheet.create({
   label: { color: palette.ink, fontSize: 14, fontFamily: fonts.semibold },
   input: { fontFamily: fonts.regular, minHeight: 52, padding: 12, backgroundColor: colors.soft, borderColor: colors.border, borderWidth: 1, borderRadius: 16, color: palette.ink, fontSize: 16 },
   error: { color: palette.danger, fontSize: 14, lineHeight: 21 },
-  nav: { flexDirection: 'row', gap: 8, padding: 10, marginHorizontal: 16, marginBottom: 12, borderRadius: 32, backgroundColor: colors.text },
-  navTab: { flex: 1, minHeight: 52, padding: 8, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
-  navText: { color: colors.mint, fontSize: 14, fontFamily: fonts.bold, textAlign: 'center' },
+  nav: { position: 'absolute', left: 12, right: 12, bottom: 8, flexDirection: 'row', gap: 3, padding: 7, borderRadius: 36, backgroundColor: colors.text, elevation: 10, shadowColor: '#16221C', shadowOpacity: 0.18, shadowRadius: 16, shadowOffset: { width: 0, height: 6 } },
+  navTab: { flex: 1, minWidth: 40, minHeight: 52, paddingHorizontal: 4, paddingVertical: 8, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
+  navText: { color: colors.mint, fontSize: 12, fontFamily: fonts.bold, textAlign: 'center' },
+  modalBackdrop: { flex: 1, backgroundColor: 'rgba(17,31,24,0.48)', justifyContent: 'center', alignItems: 'center', padding: 20 },
+  modalCard: { width: '100%', maxWidth: 440, padding: 28, gap: 14, alignItems: 'center', backgroundColor: palette.card, borderRadius: 28, borderWidth: 1, borderColor: palette.line },
+  modalIcon: { color: palette.brand, backgroundColor: colors.mint, overflow: 'hidden', borderRadius: 20, paddingHorizontal: 17, paddingVertical: 8, fontSize: 30, fontFamily: fonts.bold },
 });
