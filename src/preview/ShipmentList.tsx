@@ -1,3 +1,4 @@
+import { shipmentStyles as visual, shipmentStatusColors } from './shipmentStyles';
 import { RescheduleProposals } from './RescheduleProposals';
 import { ShipmentRescheduling } from './ShipmentRescheduling';
 import { ShipmentIncidents } from './ShipmentIncidents';
@@ -88,8 +89,17 @@ export function ShipmentList({ request, downloadReceipt, own = false, readOnly =
       catch { setError('No se pudo cancelar. Revisá el estado y recargá el envío.'); } finally { setChangingStatus(false); }
     })(); } }]);
   }
-  if (detail) return <View><Button title="Volver a los envíos" onPress={() => setDetail(null)} /><Text accessibilityRole="header" style={styles.heading}>Envío {detail.code}</Text>
-    <Text style={styles.text}>Estado: {statuses[detail.status] ?? detail.status} · Prioridad: {detail.priority === 'HIGH' ? 'Alta' : 'Normal'}</Text><Text style={styles.text}>Cliente: {detail.customer.displayName} · Remitente: {detail.senderName}</Text><Text style={styles.text}>Destinatario: {detail.recipientName} · {detail.recipientPhone || 'Sin teléfono'}</Text>
+  if (detail) return <View style={visual.screen}><Button title="Volver a los envíos" onPress={() => setDetail(null)} /><View style={visual.header}>
+      <Text accessibilityRole="header" style={visual.heading}>Envío {detail.code}</Text>
+      <View style={visual.meta}>
+        <Text style={[visual.status, shipmentStatusColors[detail.status]]}>{statuses[detail.status] ?? detail.status}</Text>
+        <Text style={styles.muted}>Prioridad {detail.priority === 'HIGH' ? 'alta' : 'normal'}</Text>
+      </View>
+    </View>
+    <View style={visual.address}><Text style={styles.label}>Cliente y remitente</Text>
+      <Text style={styles.text}>{detail.customer.displayName}{'\n'}{detail.senderName}</Text></View>
+    <View style={visual.address}><Text style={styles.label}>Destinatario</Text>
+      <Text style={styles.text}>{detail.recipientName}{'\n'}{detail.recipientPhone || 'Sin teléfono'}</Text></View>
     {!own && !readOnly && ['PENDING', 'ASSIGNED'].includes(detail.status) && <View><Field label="Motivo de cancelación" maxLength={500} value={cancelReason} onChange={setCancelReason} /><Button title="Cancelar envío antes del retiro" disabled={changingStatus || !cancelReason.trim()} onPress={() => cancelShipment(detail)} /></View>}
     {canChangeStatus && (['PICKED_UP', 'IN_ROUTE', 'IN_DEPOT'].includes(detail.status) || (detail.status === 'RESCHEDULED' && !!detail.pickedUpAt)) && <View><Text style={styles.text}>Cambiar estado operativo (no modifica la custodia).</Text><Field label="Observación opcional" maxLength={1000} value={statusObservation} onChange={setStatusObservation} />{detail.status !== 'IN_ROUTE' && <Button title="Marcar en ruta" disabled={changingStatus} onPress={() => changeStatus(detail, 'IN_ROUTE')} />}{detail.status !== 'IN_DEPOT' && <Button title="Marcar en depósito" disabled={changingStatus} onPress={() => changeStatus(detail, 'IN_DEPOT')} />}</View>}
     {!readOnly && <ShipmentLabel key={detail.id} id={detail.id} request={request} />}
@@ -100,15 +110,21 @@ export function ShipmentList({ request, downloadReceipt, own = false, readOnly =
     {canChangeStatus && own && !['DELIVERED', 'CANCELED'].includes(detail.status) && <RescheduleProposals id={detail.id} request={request} admin={false} />}
     {canChangeStatus && <ShipmentIncidents key={detail.id} id={detail.id} request={request} admin={!own} closed={['DELIVERED', 'CANCELED'].includes(detail.status)} onUpdated={() => setHistoryRevision((v) => v + 1)} />}
     {canChangeStatus && <ShipmentCustody key={`${detail.id}-${historyRevision}`} id={detail.id} request={request} onUpdated={() => { setHistoryRevision((v) => v + 1); onCustodyUpdated?.(); }} />}
-    <Text style={styles.text}>Retiro: {detail.pickupStreet} {detail.pickupNumber}, {detail.pickupLocality}, {detail.pickupDepartment}</Text><Text style={styles.text}>Entrega: {detail.deliveryStreet} {detail.deliveryNumber}, {detail.deliveryLocality}, {detail.deliveryDepartment}</Text><Text style={styles.text}>Paquete: {detail.packages.map((item) => item.description).filter(Boolean).join(', ') || 'Sin descripción'}</Text>
+    <View style={visual.route}>
+      <View style={visual.address}><Text style={styles.label}>Retiro</Text>
+        <Text style={styles.text}>{detail.pickupStreet} {detail.pickupNumber}{'\n'}{detail.pickupLocality}, {detail.pickupDepartment}</Text></View>
+      <View style={visual.address}><Text style={styles.label}>Entrega</Text>
+        <Text style={styles.text}>{detail.deliveryStreet} {detail.deliveryNumber}{'\n'}{detail.deliveryLocality}, {detail.deliveryDepartment}</Text></View>
+    </View>
+    <Text style={styles.text}>Paquete: {detail.packages.map((item) => item.description).filter(Boolean).join(', ') || 'Sin descripción'}</Text>
     <Text style={styles.text}>Registrado: {new Date(detail.createdAt).toLocaleString('es-UY')} · Retiro solicitado: {detail.requestedPickupAt ? new Date(detail.requestedPickupAt).toLocaleString('es-UY') : 'Sin indicar'} · Entrega solicitada: {detail.requestedDeliveryAt ? new Date(detail.requestedDeliveryAt).toLocaleString('es-UY') : 'Sin indicar'}</Text>{!own && detail.notes ? <Text style={styles.text}>Observaciones: {detail.notes}</Text> : null}{!readOnly && <>{detail.receipt && <Button title="Abrir comprobante" onPress={() => void downloadReceipt(detail.id).catch(() => setError('No se pudo abrir el comprobante.'))} />}<Text style={styles.text}>Adjuntar un comprobante no confirma el pago.</Text><Button title={uploading ? 'Adjuntando…' : detail.receipt ? 'Reemplazar comprobante' : 'Adjuntar comprobante'} disabled={uploading} onPress={() => void attach(detail)} />{!own && <ShipmentAssignment id={detail.id} current={detail.assignedCourier ?? null} request={request} onUpdated={() => { void open(detail.id); setHistoryRevision((v) => v + 1); }} />}<ShipmentHistory id={detail.id} request={request} revision={historyRevision} basic={own} /></>}{readOnly && !own && <ShipmentHistory id={detail.id} request={request} revision={historyRevision} />}{error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}</View>;
-  return <View><Text accessibilityRole="header" style={styles.heading}>{own ? 'Mis envíos' : 'Consultar envíos'}</Text>
+  return <View style={visual.screen}><Text accessibilityRole="header" style={visual.heading}>{own ? 'Mis envíos' : 'Consultar envíos'}</Text>
     <Field label="Código" maxLength={120} value={draft.code} onChange={(value) => setDraft({ ...draft, code: value })} />{!own && <><Field label="Cliente" maxLength={120} value={draft.customer} onChange={(value) => setDraft({ ...draft, customer: value })} /><Field label="Repartidor" maxLength={120} value={draft.responsible} onChange={(value) => setDraft({ ...draft, responsible: value })} /></>}<Field label="Destinatario" maxLength={120} value={draft.recipient} onChange={(value) => setDraft({ ...draft, recipient: value })} />
     <Text style={styles.label}>Estado</Text>{[['', 'Todos'], ...Object.entries(statuses)].map(([key, label]) => <Button key={key} title={label} selected={draft.status === key} onPress={() => setDraft({ ...draft, status: key })} />)}
     <Text style={styles.label}>Prioridad</Text>{[['', 'Todas'], ['NORMAL', 'Normal'], ['HIGH', 'Alta']].map(([key, label]) => <Button key={key} title={label} selected={draft.priority === key} onPress={() => setDraft({ ...draft, priority: key })} />)}
     <Field label="Registrado desde (AAAA-MM-DD HH:MM)" maxLength={16} value={draft.from} onChange={(value) => setDraft({ ...draft, from: value })} /><Field label="Registrado hasta (AAAA-MM-DD HH:MM)" maxLength={16} value={draft.to} onChange={(value) => setDraft({ ...draft, to: value })} />
-    <Button title="Buscar" disabled={loading} onPress={() => void search()} /><Button title="Limpiar filtros" disabled={loading} onPress={() => { setDirectResult(false); setDraft(empty); setQuery({ ...empty }); setPage(1); setError(''); }} />
-    {error ? <View><Text accessibilityRole="alert" style={styles.error}>{error}</Text><Button title="Reintentar consulta" disabled={loading} onPress={() => void search()} /></View> : null}{loading ? <Text style={styles.text}>Cargando…</Text> : items.length === 0 ? (!error && <Text style={styles.text}>No se encontraron envíos.</Text>) : items.map((item) => <View key={item.id}><Text style={styles.text}>{item.code} · {item.recipientName} · {statuses[item.status] ?? item.status}</Text><Button title="Ver detalle" onPress={() => void open(item.id)} /></View>)}
+    <Button title="Buscar" primary disabled={loading} onPress={() => void search()} /><Button title="Limpiar filtros" disabled={loading} onPress={() => { setDirectResult(false); setDraft(empty); setQuery({ ...empty }); setPage(1); setError(''); }} />
+    {error ? <View><Text accessibilityRole="alert" style={styles.error}>{error}</Text><Button title="Reintentar consulta" disabled={loading} onPress={() => void search()} /></View> : null}{loading ? <Text style={styles.text}>Cargando…</Text> : items.length === 0 ? (!error && <Text style={styles.text}>No se encontraron envíos.</Text>) : items.map((item) => <View key={item.id} style={visual.card}><Text style={visual.code}>{item.code}</Text><Text style={styles.text}>{item.recipientName}</Text><Text style={[visual.status, shipmentStatusColors[item.status]]}>{statuses[item.status] ?? item.status}</Text><Button title="Ver detalle" onPress={() => void open(item.id)} /></View>)}
     <Pagination page={directResult ? 1 : page} pages={directResult ? Math.min(pages, 1) : pages} onChange={setPage} />
   </View>;
 }

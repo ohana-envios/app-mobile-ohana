@@ -16,3 +16,8 @@ export const fonts = {
   bold: 'PlusJakartaSans_700Bold',
   heading: 'PlusJakartaSans_800ExtraBold',
 } as const;
+
+// Escala compartida para la lectura y las acciones del envío.
+export const spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 } as const;
+export const radii = { control: 12, card: 20, pill: 999 } as const;
+export const typeScale = { label: 14, body: 16, heading: 18, title: 24 } as const;
